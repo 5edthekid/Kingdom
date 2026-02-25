@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Living Knowledge Journal</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 20px;
+  background: #f4f6f8;
+}
+
+h1 {
+  text-align: center;
+}
+
+.container {
+  max-width: 800px;
+  margin: auto;
+}
+
+.card {
+  background: white;
+  padding: 15px;
+  margin-top: 15px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+input, textarea, select, button {
+  width: 100%;
+  padding: 8px;
+  margin-top: 8px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+}
+
+button {
+  background: #2c3e50;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #1a252f;
+}
+
+.entry-title {
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.entry-meta {
+  font-size: 12px;
+  color: gray;
+  margin-bottom: 5px;
+}
+
+.search {
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Living Knowledge Journal</h1>
+
+  <div class="card">
+    <h2>Add New Lesson</h2>
+    <input type="text" id="title" placeholder="Title of lesson" />
+    <select id="category">
+      <option>Technology</option>
+      <option>Faith</option>
+      <option>Leadership</option>
+      <option>Operations</option>
+      <option>Personal Growth</option>
+    </select>
+    <textarea id="content" rows="4" placeholder="What did you learn?"></textarea>
+    <button onclick="addEntry()">Add Lesson</button>
+  </div>
+
+  <div class="search">
+    <input type="text" id="search" placeholder="Search lessons..." onkeyup="renderEntries()" />
+  </div>
+
+  <div id="entries"></div>
+</div>
+
+<script>
+let entries = JSON.parse(localStorage.getItem("journalEntries")) || [];
+
+function addEntry() {
+  const title = document.getElementById("title").value;
+  const category = document.getElementById("category").value;
+  const content = document.getElementById("content").value;
+
+  if (!title || !content) return;
+
+  const entry = {
+    title,
+    category,
+    content,
+    date: new Date().toLocaleString()
+  };
+
+  entries.unshift(entry);
+  localStorage.setItem("journalEntries", JSON.stringify(entries));
+
+  document.getElementById("title").value = "";
+  document.getElementById("content").value = "";
+
+  renderEntries();
+}
+
+function renderEntries() {
+  const search = document.getElementById("search").value.toLowerCase();
+  const container = document.getElementById("entries");
+  container.innerHTML = "";
+
+  entries
+    .filter(e => 
+      e.title.toLowerCase().includes(search) || 
+      e.content.toLowerCase().includes(search) ||
+      e.category.toLowerCase().includes(search)
+    )
+    .forEach(entry => {
+      const div = document.createElement("div");
+      div.className = "card";
+      div.innerHTML = `
+        <div class="entry-title">${entry.title}</div>
+        <div class="entry-meta">${entry.category} | ${entry.date}</div>
+        <div>${entry.content}</div>
+      `;
+      container.appendChild(div);
+    });
+}
+
+renderEntries();
+</script>
+
+</body>
+</html>
